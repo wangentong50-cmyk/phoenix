@@ -25,7 +25,7 @@ from phoenix.db.types.annotation_configs import (
 from phoenix.db.types.decision_evaluators import adapt_scoring_config
 from phoenix.db.types.identifier import Identifier
 from phoenix.server.api.context import Context
-from phoenix.server.api.dataloaders.annotation_summaries import Key as AnnotationSummaryKey
+from phoenix.server.api.dataloaders.annotation_score_metrics import Key as AnnotationScoreMetricsKey
 from phoenix.server.api.dataloaders.project_evaluator_latest_outcomes import (
     ProjectEvaluatorLatestOutcomes,
 )
@@ -1497,17 +1497,20 @@ class EvaluatorAnnotationScoreMetrics:
             "time, sessions by their own."
         )
     )
-    previous_summary_key: strawberry.Private[AnnotationSummaryKey]
+    previous_summary_key: strawberry.Private[AnnotationScoreMetricsKey]
 
     @strawberry.field(  # type: ignore[untyped-decorator]
         description=(
             "Aggregates over the previous window, for change-over-time comparisons: "
             "previousTimeRange when given, otherwise the equal-length window immediately "
-            "before the requested time range."
+            "before the requested time range. Counts the same results as summary."
         )
     )
     async def previous_summary(self, info: Info[Context, None]) -> Optional[AnnotationSummary]:
-        return await info.context.data_loaders.annotation_summaries.load(self.previous_summary_key)
+        metrics = await info.context.data_loaders.annotation_score_metrics.load(
+            self.previous_summary_key
+        )
+        return metrics.summary
 
 
 # Kinds whose evaluations call a model, so their traces carry model cost. Code and
@@ -1836,12 +1839,9 @@ class ProjectEvaluator(Node):
         if isinstance(previous_time_range, TimeRange):
             if previous_time_range.start is None or previous_time_range.end is None:
                 raise BadRequest("previous_time_range must have both a start and an end")
-            previous_window = previous_time_range
+            previous_window = (previous_time_range.start, previous_time_range.end)
         elif window_end is not None:
-            previous_window = TimeRange(
-                start=window_start - (window_end - window_start),
-                end=window_start,
-            )
+            previous_window = (window_start - (window_end - window_start), window_start)
         else:
             # An open-ended window carries no duration to mirror backward, so
             # the caller must say what "the previous window" means.
@@ -1882,8 +1882,7 @@ class ProjectEvaluator(Node):
                     kind,
                     project_rowid,
                     previous_window,
-                    None,
-                    None,
+                    time_bins,
                     annotation_name,
                 ),
             )

@@ -3234,8 +3234,8 @@ class TestProjectEvaluatorAnnotationScoreMetrics:
         Current window (day 0, two daily bins used by the query): scores
         [1.0, 0.0, 1.0, 1.0] on day 0 and [0.0, 0.0] on day 1 -> mean 0.5.
         Previous window: scores [1.0, 1.0] -> mean 1.0.
-        A human annotation under the same name on day 0 is not a result and must
-        not count.
+        Human annotations under the same name, one in each window, are not results
+        and must not count.
         """
         from phoenix.server.sandbox.sync import sync_languages
 
@@ -3327,6 +3327,7 @@ class TestProjectEvaluatorAnnotationScoreMetrics:
                 await session.flush()
 
             await add_annotated_span(window_start + timedelta(hours=4), 0.0, identifier="")
+            await add_annotated_span(window_start - timedelta(hours=4), 0.0, identifier="")
             for hour, score in [(0, 1.0), (1, 0.0), (2, 1.0), (3, 1.0)]:
                 await add_annotated_span(window_start + timedelta(hours=hour), score)
             for hour, score in [(0, 0.0), (1, 0.0)]:

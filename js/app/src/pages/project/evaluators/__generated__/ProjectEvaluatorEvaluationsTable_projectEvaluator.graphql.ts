@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6d7ad323eea3190bf397d690cfee6a02>>
+ * @generated SignedSource<<ff291af971785b6efe16a57ce59731cd>>
  * @lightSyntaxTransform
  */
 
@@ -8,7 +8,11 @@
 // @ts-nocheck
 
 import { ReaderFragment } from 'relay-runtime';
+export type AnnotatorKind = "AGENT" | "CODE" | "DECISION" | "HUMAN" | "LLM";
+export type DecisionAnnotationQuestionType = "CHOICE" | "PREDICATE" | "SCALE";
+export type DecisionAnnotationStatus = "ANSWERED" | "ERROR" | "REFUSED";
 export type EvaluationTarget = "SESSION" | "SPAN" | "TRACE";
+export type GenerativeProviderKey = "ANTHROPIC" | "AWS" | "AZURE_OPENAI" | "CEREBRAS" | "DEEPSEEK" | "FIREWORKS" | "GOOGLE" | "GROQ" | "META" | "MINIMAX" | "MOONSHOT" | "OLLAMA" | "OPENAI" | "PERPLEXITY" | "TOGETHER" | "TYPESAFE" | "XAI" | "ZAI";
 import { FragmentRefs } from "relay-runtime";
 export type ProjectEvaluatorEvaluationsTable_projectEvaluator$data = {
   readonly evaluationTarget: EvaluationTarget;
@@ -20,10 +24,54 @@ export type ProjectEvaluatorEvaluationsTable_projectEvaluator$data = {
         } | null;
         readonly id: string;
         readonly results: ReadonlyArray<{
+          readonly annotatorKind: AnnotatorKind;
+          readonly decision: {
+            readonly answer: {
+              readonly __typename: "ChoiceAnswer";
+              readonly choice: string;
+              readonly choiceProbabilities: ReadonlyArray<{
+                readonly probability: number;
+                readonly value: string;
+              }>;
+              readonly confidence: number | null;
+            } | {
+              readonly __typename: "PredicateAnswer";
+              readonly probability: number;
+            } | {
+              readonly __typename: "ScaleAnswer";
+              readonly confidence: number | null;
+              readonly expectedLevel: number;
+              readonly levelProbabilities: ReadonlyArray<{
+                readonly level: number;
+                readonly probability: number;
+              }>;
+            } | {
+              // This will never be '%other', but we need some
+              // value in case none of the concrete values match.
+              readonly __typename: "%other";
+            } | null;
+            readonly modelProvider: GenerativeProviderKey | null;
+            readonly question: {
+              readonly choices: ReadonlyArray<{
+                readonly description: string | null;
+                readonly value: string;
+              }> | null;
+              readonly levels: ReadonlyArray<{
+                readonly description: string | null;
+                readonly label: string;
+              }> | null;
+              readonly name: string;
+              readonly type: DecisionAnnotationQuestionType;
+            } | null;
+            readonly requestedModel: string | null;
+            readonly resolvedModel: string | null;
+            readonly status: DecisionAnnotationStatus;
+          } | null;
           readonly explanation: string | null;
           readonly label: string | null;
           readonly name: string;
           readonly score: number | null;
+          readonly updatedAt: string;
         }>;
         readonly startTime: string;
         readonly target: {
@@ -98,7 +146,42 @@ v4 = {
 },
 v5 = [
   (v4/*:: as any*/)
-];
+],
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "label",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "value",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "description",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "probability",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "confidence",
+  "storageKey": null
+};
 return {
   "argumentDefinitions": [
     {
@@ -276,13 +359,7 @@ return {
                   "plural": true,
                   "selections": [
                     (v2/*:: as any*/),
-                    {
-                      "alias": null,
-                      "args": null,
-                      "kind": "ScalarField",
-                      "name": "label",
-                      "storageKey": null
-                    },
+                    (v6/*:: as any*/),
                     {
                       "alias": null,
                       "args": null,
@@ -295,6 +372,186 @@ return {
                       "args": null,
                       "kind": "ScalarField",
                       "name": "explanation",
+                      "storageKey": null
+                    },
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "annotatorKind",
+                      "storageKey": null
+                    },
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "updatedAt",
+                      "storageKey": null
+                    },
+                    {
+                      "alias": null,
+                      "args": null,
+                      "concreteType": "DecisionAnnotation",
+                      "kind": "LinkedField",
+                      "name": "decision",
+                      "plural": false,
+                      "selections": [
+                        {
+                          "alias": null,
+                          "args": null,
+                          "kind": "ScalarField",
+                          "name": "status",
+                          "storageKey": null
+                        },
+                        {
+                          "alias": null,
+                          "args": null,
+                          "concreteType": "DecisionAnnotationQuestion",
+                          "kind": "LinkedField",
+                          "name": "question",
+                          "plural": false,
+                          "selections": [
+                            (v2/*:: as any*/),
+                            {
+                              "alias": null,
+                              "args": null,
+                              "kind": "ScalarField",
+                              "name": "type",
+                              "storageKey": null
+                            },
+                            {
+                              "alias": null,
+                              "args": null,
+                              "concreteType": "DecisionChoiceOption",
+                              "kind": "LinkedField",
+                              "name": "choices",
+                              "plural": true,
+                              "selections": [
+                                (v7/*:: as any*/),
+                                (v8/*:: as any*/)
+                              ],
+                              "storageKey": null
+                            },
+                            {
+                              "alias": null,
+                              "args": null,
+                              "concreteType": "DecisionScaleLevel",
+                              "kind": "LinkedField",
+                              "name": "levels",
+                              "plural": true,
+                              "selections": [
+                                (v6/*:: as any*/),
+                                (v8/*:: as any*/)
+                              ],
+                              "storageKey": null
+                            }
+                          ],
+                          "storageKey": null
+                        },
+                        {
+                          "alias": null,
+                          "args": null,
+                          "concreteType": null,
+                          "kind": "LinkedField",
+                          "name": "answer",
+                          "plural": false,
+                          "selections": [
+                            (v3/*:: as any*/),
+                            {
+                              "kind": "InlineFragment",
+                              "selections": [
+                                (v9/*:: as any*/)
+                              ],
+                              "type": "PredicateAnswer",
+                              "abstractKey": null
+                            },
+                            {
+                              "kind": "InlineFragment",
+                              "selections": [
+                                {
+                                  "alias": null,
+                                  "args": null,
+                                  "kind": "ScalarField",
+                                  "name": "choice",
+                                  "storageKey": null
+                                },
+                                (v10/*:: as any*/),
+                                {
+                                  "alias": "choiceProbabilities",
+                                  "args": null,
+                                  "concreteType": "ChoiceProbability",
+                                  "kind": "LinkedField",
+                                  "name": "probabilities",
+                                  "plural": true,
+                                  "selections": [
+                                    (v7/*:: as any*/),
+                                    (v9/*:: as any*/)
+                                  ],
+                                  "storageKey": null
+                                }
+                              ],
+                              "type": "ChoiceAnswer",
+                              "abstractKey": null
+                            },
+                            {
+                              "kind": "InlineFragment",
+                              "selections": [
+                                {
+                                  "alias": null,
+                                  "args": null,
+                                  "kind": "ScalarField",
+                                  "name": "expectedLevel",
+                                  "storageKey": null
+                                },
+                                (v10/*:: as any*/),
+                                {
+                                  "alias": "levelProbabilities",
+                                  "args": null,
+                                  "concreteType": "LevelProbability",
+                                  "kind": "LinkedField",
+                                  "name": "probabilities",
+                                  "plural": true,
+                                  "selections": [
+                                    {
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "level",
+                                      "storageKey": null
+                                    },
+                                    (v9/*:: as any*/)
+                                  ],
+                                  "storageKey": null
+                                }
+                              ],
+                              "type": "ScaleAnswer",
+                              "abstractKey": null
+                            }
+                          ],
+                          "storageKey": null
+                        },
+                        {
+                          "alias": null,
+                          "args": null,
+                          "kind": "ScalarField",
+                          "name": "requestedModel",
+                          "storageKey": null
+                        },
+                        {
+                          "alias": null,
+                          "args": null,
+                          "kind": "ScalarField",
+                          "name": "resolvedModel",
+                          "storageKey": null
+                        },
+                        {
+                          "alias": null,
+                          "args": null,
+                          "kind": "ScalarField",
+                          "name": "modelProvider",
+                          "storageKey": null
+                        }
+                      ],
                       "storageKey": null
                     }
                   ],
@@ -358,6 +615,6 @@ return {
 };
 })();
 
-(node as any).hash = "bc1c26b7d64b8e2d303bdfadf572ae52";
+(node as any).hash = "323e45232b06248cf14e31247bc2d118";
 
 export default node;

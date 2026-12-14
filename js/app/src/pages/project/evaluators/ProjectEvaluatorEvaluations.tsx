@@ -5,6 +5,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { Flex, Icon, Icons, LinkButton, Text } from "@phoenix/components";
 import { AnnotationScoreText } from "@phoenix/components/annotation/AnnotationScoreText";
+import { AnnotationTooltip } from "@phoenix/components/annotation/AnnotationTooltip";
 import {
   type AnnotationOptimizationConfig,
   getOptimizationValueFromConfig,
@@ -60,7 +61,7 @@ type EvaluationNode =
 
 type EvaluationResult = EvaluationNode["results"][number];
 
-type EvaluationRow = {
+export type EvaluationRow = {
   id: string;
   startTime: string;
   target: EvaluationNode["target"];
@@ -166,6 +167,11 @@ function ProjectEvaluatorEvaluationsTable({
                 label
                 score
                 explanation
+                annotatorKind
+                updatedAt
+                decision {
+                  ...decisionAnnotation_decision @relay(mask: false)
+                }
               }
               evaluatorTrace {
                 traceId
@@ -477,15 +483,17 @@ function EvaluationResultValue({
   }
   const value = result.label ?? result.score ?? "--";
   return (
-    <AnnotationScoreText
-      size="S"
-      optimizationValue={getOptimizationValueFromConfig({
-        config,
-        score: result.score,
-      })}
-    >
-      {value}
-    </AnnotationScoreText>
+    <AnnotationTooltip annotation={result}>
+      <AnnotationScoreText
+        size="S"
+        optimizationValue={getOptimizationValueFromConfig({
+          config,
+          score: result.score,
+        })}
+      >
+        {value}
+      </AnnotationScoreText>
+    </AnnotationTooltip>
   );
 }
 

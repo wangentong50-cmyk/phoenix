@@ -3017,7 +3017,7 @@ type EvaluatorAnnotationScoreMetrics {
   series: [EvaluatorScoreSeriesBin!]!
 
   """
-  Aggregates over the previous window, for change-over-time comparisons: previousTimeRange when given, otherwise the equal-length window immediately before the requested time range.
+  Aggregates over the previous window, for change-over-time comparisons: previousTimeRange when given, otherwise the equal-length window immediately before the requested time range. Counts the same results as summary.
   """
   previousSummary: AnnotationSummary
 }

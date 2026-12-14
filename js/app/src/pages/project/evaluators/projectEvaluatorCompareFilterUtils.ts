@@ -16,6 +16,12 @@ export type CompareFilterSide = {
   optimizationDirection: EvaluatorOptimizationDirection | null;
 };
 
+/**
+ * Starts the identifier of every annotation an online evaluation writes. The
+ * comparison counts only these, so the matching targets must too.
+ */
+const ONLINE_EVALUATION_IDENTIFIER_PREFIX = "online:";
+
 const TARGET_TYPES = {
   SPAN: "span",
   TRACE: "trace",
@@ -30,6 +36,11 @@ function getAnnotationField({
   side: CompareFilterSide;
 }) {
   return `${ANNOTATIONS_DSL_FIELD_BY_TARGET_TYPE[TARGET_TYPES[target]]}[${getDslStringLiteral({ value: side.annotationName, quote: "'" })}]`;
+}
+
+/** Matches targets whose annotation under this name an online evaluation wrote. */
+function buildOnlineResultCondition({ field }: { field: string }): string {
+  return `${getDslStringLiteral({ value: ONLINE_EVALUATION_IDENTIFIER_PREFIX, quote: "'" })} in ${field}.identifier`;
 }
 
 function buildBinCondition({
@@ -88,22 +99,23 @@ export function buildCompareFilterCondition({
 }): string {
   const fieldA = getAnnotationField({ target, side: sideA });
   const fieldB = getAnnotationField({ target, side: sideB });
+  const onlineResultA = buildOnlineResultCondition({ field: fieldA });
+  const onlineResultB = buildOnlineResultCondition({ field: fieldB });
   if (!selection || !isCompareSelectionValid({ selection, sideA, sideB }))
-    // Bare annotation references select targets evaluated by both names.
     return joinFilterConditions({
-      existingCondition: fieldA,
-      nextCondition: fieldB,
+      existingCondition: onlineResultA,
+      nextCondition: onlineResultB,
     });
   return joinFilterConditions({
-    existingCondition: buildBinCondition({
+    existingCondition: `${onlineResultA} and (${buildBinCondition({
       field: fieldA,
       side: sideA,
       label: selection.a,
-    }),
-    nextCondition: buildBinCondition({
+    })})`,
+    nextCondition: `${onlineResultB} and (${buildBinCondition({
       field: fieldB,
       side: sideB,
       label: selection.b,
-    }),
+    })})`,
   });
 }

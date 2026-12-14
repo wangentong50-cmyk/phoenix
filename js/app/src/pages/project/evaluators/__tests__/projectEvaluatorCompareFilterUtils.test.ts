@@ -26,7 +26,7 @@ const categorical: CompareFilterSide = {
 
 describe("comparison filter populations", () => {
   it.each(["SPAN", "TRACE", "SESSION"] as const)(
-    "requires both annotations to exist in %s scope",
+    "requires both evaluators to have written results in %s scope",
     (target) => {
       const field =
         target === "SPAN"
@@ -34,7 +34,9 @@ describe("comparison filter populations", () => {
           : `${target.toLowerCase()}_annotations`;
       expect(
         buildCompareFilterCondition({ target, selection: null, sideA, sideB })
-      ).toBe(`(${field}['A']) and (${field}['B'])`);
+      ).toBe(
+        `('online:' in ${field}['A'].identifier) and ('online:' in ${field}['B'].identifier)`
+      );
     }
   );
   it("includes the pivot when flagged and reverses maximize", () => {
@@ -46,7 +48,7 @@ describe("comparison filter populations", () => {
         sideB,
       })
     ).toBe(
-      "(annotations['A'].score >= 0.5) and (annotations['B'].score <= 0.5)"
+      "('online:' in annotations['A'].identifier and (annotations['A'].score >= 0.5)) and ('online:' in annotations['B'].identifier and (annotations['B'].score <= 0.5))"
     );
     expect(
       buildCompareFilterCondition({
@@ -55,7 +57,9 @@ describe("comparison filter populations", () => {
         sideA,
         sideB,
       })
-    ).toBe("(annotations['A'].score < 0.5) and (annotations['B'].score > 0.5)");
+    ).toBe(
+      "('online:' in annotations['A'].identifier and (annotations['A'].score < 0.5)) and ('online:' in annotations['B'].identifier and (annotations['B'].score > 0.5))"
+    );
   });
   it("excludes named labels and null from other", () => {
     const condition = buildCompareFilterCondition({
