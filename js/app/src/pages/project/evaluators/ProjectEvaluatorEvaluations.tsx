@@ -49,6 +49,14 @@ const tableContainerCSS = css`
   height: 100%;
 `;
 
+/**
+ * The tooltip opens beside its trigger, and the trigger is a block that fills
+ * the cell, so the cell shrinks it to the value's width.
+ */
+const resultValueCSS = css`
+  display: inline-flex;
+`;
+
 const explanationCSS = css`
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -483,17 +491,19 @@ function EvaluationResultValue({
   }
   const value = result.label ?? result.score ?? "--";
   return (
-    <AnnotationTooltip annotation={result}>
-      <AnnotationScoreText
-        size="S"
-        optimizationValue={getOptimizationValueFromConfig({
-          config,
-          score: result.score,
-        })}
-      >
-        {value}
-      </AnnotationScoreText>
-    </AnnotationTooltip>
+    <div css={resultValueCSS}>
+      <AnnotationTooltip annotation={result} placement="end">
+        <AnnotationScoreText
+          size="S"
+          optimizationValue={getOptimizationValueFromConfig({
+            config,
+            score: result.score,
+          })}
+        >
+          {value}
+        </AnnotationScoreText>
+      </AnnotationTooltip>
+    </div>
   );
 }
 
