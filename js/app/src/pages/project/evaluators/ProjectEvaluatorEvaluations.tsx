@@ -430,7 +430,7 @@ export function getColumns({
                 leadingVisual={<Icon svg={<Icons.Trace />} />}
                 to={evaluatorTracePath(evaluatorTraceId)}
               >
-                Eval trace
+                Eval
               </LinkButton>
             ) : null}
           </Flex>
