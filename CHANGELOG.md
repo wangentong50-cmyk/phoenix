@@ -1,5 +1,20 @@
 # Changelog
 
+## [23.0.1](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-v23.0.0...arize-phoenix-v23.0.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update arize-phoenix-client to 5.0.0 ([#18721](https://github.com/Arize-ai/phoenix/issues/18721)) ([646ab43](https://github.com/Arize-ai/phoenix/commit/646ab436972fce13fc0071230548e699f7eefd80))
+* **playground:** sync built-in model prices and model lists ([#18746](https://github.com/Arize-ai/phoenix/issues/18746)) ([d074b33](https://github.com/Arize-ai/phoenix/commit/d074b33cba3b4a77b861112d584c0f3275e02e8d))
+
+
+### Documentation
+
+* Phoenix 23 docs (project evaluators, decisions, playground) ([#18677](https://github.com/Arize-ai/phoenix/issues/18677)) ([2b41b50](https://github.com/Arize-ai/phoenix/commit/2b41b50be53d085431cec6856815403950799d40))
+* quiet the docs chrome and make icons consistent ([#18726](https://github.com/Arize-ai/phoenix/issues/18726)) ([448d811](https://github.com/Arize-ai/phoenix/commit/448d811024e85bffa2941dabfda37c1272d029b6))
+* rework the start flow, sessions, CI evaluation and docs media ([#18728](https://github.com/Arize-ai/phoenix/issues/18728)) ([8aed26d](https://github.com/Arize-ai/phoenix/commit/8aed26d7d8e685cf81e4a3372eb0101e0c35e32e))
+
 ## [23.0.0](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-v22.3.0...arize-phoenix-v23.0.0) (2026-12-11)
 
 
