@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-evals-v5.0.0...arize-phoenix-evals-v5.0.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **evals:** allow overriding max_retries in OpenAI, Azure, and Anthropic LLM factories ([#18597](https://github.com/Arize-ai/phoenix/issues/18597)) ([2ae07b3](https://github.com/Arize-ai/phoenix/commit/2ae07b39acbda7218a3bddf15bba7dcc1139c7c6))
+
 ## [5.0.0](https://github.com/Arize-ai/phoenix/compare/arize-phoenix-evals-v4.0.0...arize-phoenix-evals-v5.0.0) (2026-12-12)
 
 
